@@ -76,7 +76,17 @@
   }
 
   /* ---------- recherche ---------- */
+  var INDEX = window.Recherche ? new window.Recherche.Index(FICHES) : null;
+  function ligneDe(f, q) {
+    var mots = window.Recherche ? window.Recherche.mots(q).map(window.Recherche.racine) : norm(q).split(/\s+/);
+    var cmds = (f.l || []).filter(function (x) { return x.c; });
+    function touche(t) { var r = window.Recherche ? window.Recherche.mots(t).map(window.Recherche.racine) : norm(t).split(/\s+/); return mots.some(function (m) { return m.length > 1 && r.some(function (x) { return x.indexOf(m) === 0 || m.indexOf(x) === 0 && x.length > 3; }); }); }
+    return cmds.filter(function (x) { return touche(x.c); })[0] || cmds.filter(function (x) { return touche(x.q); })[0];
+  }
   function chercher(q, liste) {
+    if (INDEX) {
+      return INDEX.chercher(q).filter(function (x) { return liste.indexOf(x.f) >= 0; }).map(function (x) { return { f: x.f, s: x.s, ligne: ligneDe(x.f, q) }; });
+    }
     var mots = norm(q).split(/\s+/).filter(Boolean);
     if (!mots.length) return [];
     return liste.map(function (f) {
