@@ -390,9 +390,9 @@ graph TD
     GPOLocal --> GPOAccounting["DL_GPO_Comptabilite"]
     GPOLocal --> GPOEnfance["DL_GPO_Assistance-Enfance"]
 
-    Servers --> SRV01["SRV-01 Lille"]
-    Servers --> SRV02["SRV-02 Lille"]
-    Servers --> SRV03["SRV-03 Arras"]''',
+    Servers --> SRV01["SRV-01 Site A"]
+    Servers --> SRV02["SRV-02 Site A"]
+    Servers --> SRV03["SRV-03 Site B"]''',
       q="Organisation logique : séparation administration / utilisateurs, regroupement par métier. Collé dans un éditeur Mermaid, ce texte dessine l'arbre.",
       fix="Le diagramme nomme les groupes locaux `DL_FS_…` (underscore), alors que le script de création les nomme `LD-FS-…` (tiret) : choisir une seule convention."),
     C('$DomainDN = "DC=afci,DC=lab"', "Nom distinctif du domaine, réutilisé dans les commandes suivantes."),
@@ -605,7 +605,7 @@ fiche('ws-failover', 'DHCP et DNS', 'Basculement DHCP (failover)', 'procedure', 
   l=[
     B("Créer la relation de basculement", r'''
 Add-DhcpServerv4Failover `
-    -Name "Failover-Lille-Scope" `
+    -Name "Failover-SiteA-Scope" `
     -ScopeId 172.16.0.0 `
     -PartnerServer "SRV-03.afci.lab" `
     -ComputerName "SRV-01.afci.lab" `
@@ -1062,18 +1062,18 @@ netsh advfirewall firewall add rule name="DHCP Server" dir=in action=allow proto
 Restart-Service DHCPServer -Force
 Set-Service -Name DHCPServer -StartupType Automatic
 
-# 4. Configuration du failover pour le scope Lille
+# 4. Configuration du failover pour le scope Site A
 Add-DhcpServerv4Failover `
-    -Name "Failover-Lille-Scope" `
+    -Name "Failover-SiteA-Scope" `
     -ScopeId 172.16.0.0 `
     -PartnerServer "SRV-03.afci.lab" `
     -ComputerName "SRV-01.afci.lab" `
     -LoadBalancePercent 50 `
     -MaxClientLeadTime 01:00:00
 
-# 5. Configuration du failover pour le scope Arras
+# 5. Configuration du failover pour le scope Site B
 Add-DhcpServerv4Failover `
-    -Name "Failover-Arras-Scope" `
+    -Name "Failover-SiteB-Scope" `
     -ScopeId 172.16.1.0 `
     -PartnerServer "SRV-03.afci.lab" `
     -ComputerName "SRV-01.afci.lab" `
@@ -1134,10 +1134,10 @@ Get-IpamServerInventory | Format-Table ServerFqdn, ServiceType, ManageabilitySta
 # 8. Configuration de la structure réseau (post-découverte)
 Add-IpamBlock -NetworkId "172.16.0.0/16" -Description "Infrastructure AFCI" -Owner "IT-AFCI"
 
-Add-IpamSubnet -NetworkId "172.16.0.0/24" -SubnetName "Lille-Users" -Site "Lille" -Description "Utilisateurs Lille"
-Add-IpamSubnet -NetworkId "172.16.1.0/24" -SubnetName "Arras-Users" -Site "Arras" -Description "Utilisateurs Arras"
-Add-IpamSubnet -NetworkId "172.16.2.0/26" -SubnetName "Infra-Serveurs" -Description "Réseau Serveurs-Lille"
-Add-IpamSubnet -NetworkId "172.16.2.64/26" -SubnetName "Infra-Serveurs" -Description "Réseau Serveurs-Arras"
+Add-IpamSubnet -NetworkId "172.16.0.0/24" -SubnetName "SiteA-Users" -Site "SiteA" -Description "Utilisateurs Site A"
+Add-IpamSubnet -NetworkId "172.16.1.0/24" -SubnetName "SiteB-Users" -Site "SiteB" -Description "Utilisateurs Site B"
+Add-IpamSubnet -NetworkId "172.16.2.0/26" -SubnetName "Infra-Serveurs" -Description "Réseau Serveurs-SiteA"
+Add-IpamSubnet -NetworkId "172.16.2.64/26" -SubnetName "Infra-Serveurs" -Description "Réseau Serveurs-SiteB"
 Add-IpamSubnet -NetworkId "172.16.2.128/28" -SubnetName "Infra-Serveurs" -Description "Réseau interconnexion"
 
 Write-Host "`nIPAM déployé avec succès!" -ForegroundColor Green''',
