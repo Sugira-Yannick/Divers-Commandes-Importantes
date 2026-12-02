@@ -90,9 +90,14 @@
     function touche(t) { var r = window.Recherche ? window.Recherche.mots(t).map(window.Recherche.racine) : norm(t).split(/\s+/); return mots.some(function (m) { return m.length > 1 && r.some(function (x) { return x.indexOf(m) === 0 || m.indexOf(x) === 0 && x.length > 3; }); }); }
     return cmds.filter(function (x) { return touche(x.c); })[0] || cmds.filter(function (x) { return touche(x.q); })[0];
   }
+  /* résultats de la recherche par le sens, par requête (remplis en arrière-plan par assets/sens.js) */
+  var SENS = {};
+  function sensActif() { return window.Sens && window.Sens.actif() && window.Sens.pret() && CMD.vecteurs; }
   function chercher(q, liste) {
     if (INDEX) {
-      return INDEX.chercher(q).filter(function (x) { return liste.indexOf(x.f) >= 0; }).map(function (x) { return { f: x.f, s: x.s, ligne: ligneDe(x.f, q) }; });
+      var r = INDEX.chercher(q);
+      if (sensActif() && SENS[q]) r = window.Recherche.fusion(r, SENS[q], FICHES);
+      return r.filter(function (x) { return liste.indexOf(x.f) >= 0; }).map(function (x) { return { f: x.f, s: x.s, par: x.par, ligne: ligneDe(x.f, q) }; });
     }
     var mots = norm(q).split(/\s+/).filter(Boolean);
     if (!mots.length) return [];
@@ -104,6 +109,11 @@
         cmds.filter(function (x) { return mots.some(function (m) { return norm(x.q).indexOf(m) >= 0; }); })[0];
       return { f: f, s: s + 1, ligne: ligne };
     }).filter(Boolean).sort(function (a, b) { return b.s - a.s; });
+  }
+  /* lance la recherche par le sens en arrière-plan, puis rappelle l'affichage si la requête n'a pas changé */
+  function avecSens(q, rappel) {
+    if (!q || !window.Sens || !window.Sens.actif() || SENS[q]) return;
+    window.Sens.scores(q).then(function (s) { SENS[q] = s; rappel(q); }, function () {});
   }
   function surligne(html, q) {
     var mots = norm(q).split(/\s+/).filter(function (m) { return m.length > 1; });
@@ -139,7 +149,7 @@
       '<button class="door" data-type="procedure" style="--c:#06b6d4"><small>03 · JE DÉPLOIE</small><b>Procédures</b><p>Mise en place pas à pas : services, partages, scripts complets.</p></button>' +
       '<a class="door" href="references.html" style="--c:#a855f7"><small>04 · J\'AI BESOIN D\'UN OUTIL</small><b>Références</b><p>Logiciels du labo, sites de référence, aide-mémoires.</p></a>' +
       '</div><h2>Domaines</h2><div class="doms"></div>' +
-      '<p class="foot">' + FICHES.length + ' fiches converties sur ' + total + ' · les domaines en cours de conversion restent consultables dans <a href="ancien.html">l\'ancienne page</a>.<br>' +
+      '<p class="foot">' + FICHES.length + ' fiches dans ' + CMD.domaines.length + ' domaines · l\'<a href="ancien.html">ancienne page</a> reste consultable.<br>' +
       '<a href="https://github.com/Sugira-Yannick/Divers-Commandes-Importantes">Source</a> · <a href="https://sugira-yannick.github.io/Portail/">Portail</a></p>';
     var doms = app.querySelector('.doms');
     CMD.domaines.forEach(function (d) {
@@ -155,11 +165,14 @@
       box.hidden = !q && !filtreType;
       box.innerHTML = r.length ? r.slice(0, 60).map(function (x) {
         var d = DOM[x.f.d] || {};
-        return '<a class="res" style="--c:' + d.c + '" href="' + lien(x.f) + '"><small>' + esc((d.nom || '') + ' · ' + x.f.g + ' · ' + (TYPES[x.f.type] || '')) + '</small><b>' + surligne(esc(x.f.t), q) + '</b>' +
+        return '<a class="res" style="--c:' + d.c + '" href="' + lien(x.f) + '"><small>' + esc((d.nom || '') + ' · ' + x.f.g + ' · ' + (TYPES[x.f.type] || '')) + '</small>' +
+          (x.par === 'sens' ? '<span class="parsens" title="Trouvée par la recherche par le sens, sans mot commun avec la requête">par le sens</span>' : '') + '<b>' + surligne(esc(x.f.t), q) + '</b>' +
           (x.ligne ? '<code>' + surligne(esc(brut(x.ligne.c)), q) + '</code>' : '') + '</a>';
-      }).join('') : (box.hidden ? '' : '<p class="empty">Aucune fiche convertie ne correspond. Les domaines pas encore convertis sont dans <a href="ancien.html">l\'ancienne page</a> (Ctrl+F).</p>');
+      }).join('') : (box.hidden ? '' : '<p class="empty">Aucune fiche ne correspond.' + (window.Sens && !window.Sens.actif() ? ' Essayez la recherche par le sens, sous le champ.' : '') + '</p>');
+      avecSens(q, function (qq) { if (input.value.trim() === qq) maj(); });
     }
     input.addEventListener('input', maj);
+    if (window.Sens) { window.Sens.installer(); window.Sens.surChangement(maj); }
     app.querySelectorAll('button.door').forEach(function (b) {
       b.onclick = function () { filtreType = filtreType === b.dataset.type ? null : b.dataset.type; app.querySelectorAll('button.door').forEach(function (x) { x.style.borderColor = x.dataset.type === filtreType ? 'var(--ink)' : ''; }); maj(); box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
     });
@@ -213,8 +226,10 @@
       });
       if (!vis.length) liste.innerHTML = '<p class="empty">Aucune fiche ne correspond à ce filtre.</p>';
       suivre();
+      avecSens(q, function (qq) { if (inp.value.trim() === qq) rendre(); });
     }
     inp.addEventListener('input', rendre);
+    if (window.Sens) { window.Sens.installer(); window.Sens.surChangement(rendre); }
     var obs;
     function suivre() {
       if (obs) obs.disconnect();

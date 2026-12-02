@@ -158,8 +158,10 @@
       /* saisie partielle : le mot tapé est le début d'un mot indexé ; l'inverse seulement pour une terminaison (2 lettres max) */
       if (n >= 4 && (x.indexOf(r) === 0 || (r.indexOf(x) === 0 && r.length - x.length <= 2))) out[x] = Math.max(out[x] || 0, 0.8);
     });
-    if (!Object.keys(out).length && brut.length >= 5) {
-      var max = brut.length >= 8 ? 2 : 1;
+    /* fautes de frappe : seulement sur les mots d'au moins 7 lettres (1 faute), 10 lettres (2 fautes) ;
+       plus court, on rapprochait des mots sans rapport (« demain » → « domain », « crêpes » → « créer ») */
+    if (!Object.keys(out).length && brut.length >= 7) {
+      var max = brut.length >= 10 ? 2 : 1;
       Object.keys(this.vocab).forEach(function (m) {
         if (Math.abs(m.length - brut.length) <= max && distance(m, brut) <= max) out[self.vocab[m]] = Math.max(out[self.vocab[m]] || 0, 0.75);
       });
@@ -207,7 +209,35 @@
     return res.filter(function (x) { return x.s >= seuil; });
   };
 
+  /* ---------- recherche par le sens (vecteurs) et fusion hybride ----------
+     vecteurs : Int8Array (morceaux × dim, composantes ×127) ; ids : fiche propriétaire de chaque morceau.
+     q : vecteur de la requête, normalisé. Une fiche prend le score de son meilleur morceau (comme un RAG). */
+  function sens(q, vecteurs, ids, dim) {
+    var best = {}, n = ids.length;
+    for (var m = 0; m < n; m++) {
+      var s = 0, o = m * dim;
+      for (var d = 0; d < dim; d++) s += q[d] * vecteurs[o + d];
+      s /= 127;
+      if (!(ids[m] in best) || s > best[ids[m]]) best[ids[m]] = s;
+    }
+    return Object.keys(best).map(function (id) { return { id: id, s: best[id] }; }).sort(function (a, b) { return b.s - a.s; });
+  }
+  /* Reciprocal Rank Fusion : chaque liste donne 1/(k + rang) à ses fiches. k = 10 et plancher = 0,84 (cosinus
+     minimal pour qu'une fiche apportée par le sens compte) ont été choisis par la mesure (tests/evaluer-sens.mjs). */
+  function fusion(motsRes, sensRes, fiches, k, plancher) {
+    k = k || 10; plancher = plancher == null ? 0.84 : plancher;
+    var par = {}, total = {}, origine = {};
+    fiches.forEach(function (f) { par[f.id] = f; });
+    motsRes.forEach(function (x, r) { total[x.f.id] = (total[x.f.id] || 0) + 1 / (k + r); origine[x.f.id] = 'mots'; });
+    sensRes.filter(function (x) { return x.s >= plancher; }).slice(0, 40).forEach(function (x, r) {
+      total[x.id] = (total[x.id] || 0) + 1 / (k + r); origine[x.id] = origine[x.id] ? 'mots+sens' : 'sens';
+    });
+    return Object.keys(total).filter(function (id) { return par[id]; }).map(function (id) { return { f: par[id], s: total[id], par: origine[id] }; })
+      .sort(function (a, b) { return b.s - a.s; });
+  }
+
   var api = {
+    sens: sens, fusion: fusion,
     Index: Index, mots: mots, racine: racine, norm: norm, reglages: REGLAGES,
     /* signature compatible avec tests/evaluer.js */
     chercher: function (q, fiches) { var ix = api._ix && api._ix.fiches === fiches ? api._ix : (api._ix = new Index(fiches)); return ix.chercher(q); }

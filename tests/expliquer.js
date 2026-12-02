@@ -2,7 +2,7 @@
    Usage : node tests/expliquer.js "requête" [nombre de fiches] */
 const fs = require('fs'), path = require('path');
 global.window = {};
-for (const f of fs.readdirSync(path.join(__dirname, '..', 'data'))) eval(fs.readFileSync(path.join(__dirname, '..', 'data', f), 'utf8'));
+for (const f of fs.readdirSync(path.join(__dirname, '..', 'data')).filter(f => f.endsWith('.js'))) eval(fs.readFileSync(path.join(__dirname, '..', 'data', f), 'utf8'));
 const R = require('../assets/recherche.js'), ix = new R.Index(window.CMD.fiches), N = ix.docs.length;
 const q = process.argv[2], n = +(process.argv[3] || 4);
 const res = ix.chercher(q).slice(0, n);

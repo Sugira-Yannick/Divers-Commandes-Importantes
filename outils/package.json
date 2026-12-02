@@ -1,0 +1,7 @@
+{
+  "name": "divers-commandes-outils",
+  "private": true,
+  "type": "module",
+  "description": "Outils de préparation de la base de commandes (vectorisation pour la recherche par le sens).",
+  "dependencies": { "@huggingface/transformers": "3.5.1" }
+}

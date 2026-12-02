@@ -120,6 +120,13 @@ pre{margin:0;font-weight:600;font-size:13px;line-height:1.6;background:var(--bg3
 .liens a{font:600 13px/1.5 "JetBrains Mono",monospace;text-decoration:none;word-break:break-all}
 .liens .etat{grid-column:2;font:400 11px/1.6 "JetBrains Mono",monospace;font-style:normal;color:var(--ko)}
 @media (max-width:900px){.liens li{grid-template-columns:1fr}.liens .etat{grid-column:1}}
+.sens{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:-6px 0 16px;font:500 15px/1.4 Rajdhani,sans-serif;color:var(--tx2)}
+.sens label{display:flex;gap:7px;align-items:center;cursor:pointer;font-weight:700;color:var(--ink)}
+.sens input{accent-color:var(--ink);width:16px;height:16px}
+.sens-etat{font:400 12px "JetBrains Mono",monospace;color:var(--mid)}
+.sens.pret .sens-etat{color:var(--ok)}
+.sens-aide{flex-basis:100%;font-size:13.5px;color:var(--tx3)}
+.parsens{float:right;font:400 10.5px/1.7 "JetBrains Mono",monospace;padding:0 7px;border-radius:3px;background:rgba(74,242,200,.22);color:#0b6b5c}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--neon);font:600 13px "JetBrains Mono",monospace;padding:8px 14px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
 .toast.on{opacity:1}
 .foot{margin-top:50px;padding-top:16px;border-top:1px solid var(--ln);font:400 12px/1.8 "JetBrains Mono",monospace;color:var(--tx3)}

@@ -2,7 +2,7 @@
    Usage : node tests/evaluer.js [moteur]   (moteur = chemin d'un module exportant chercher(q, fiches)) */
 const fs = require('fs'), path = require('path');
 global.window = {};
-for (const f of fs.readdirSync(path.join(__dirname, '..', 'data'))) eval(fs.readFileSync(path.join(__dirname, '..', 'data', f), 'utf8'));
+for (const f of fs.readdirSync(path.join(__dirname, '..', 'data')).filter(f => f.endsWith('.js'))) eval(fs.readFileSync(path.join(__dirname, '..', 'data', f), 'utf8'));
 const FICHES = window.CMD.fiches, REQ = require(process.argv.includes('--controle') ? './requetes-controle.js' : './requetes.js');
 let chercher;
 const moteur = process.argv.slice(2).find(a => !a.startsWith('-'));
