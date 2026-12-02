@@ -8,7 +8,8 @@
   'use strict';
   var D = document, CLE = 'commandes-sens', LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1';
   var V = (window.CMD || {}).vecteurs, etat = 'eteint', vecteurs = null, extracteur = null, attente = [], abonnes = [];
-  function lire() { try { return localStorage.getItem(CLE) === '1'; } catch (e) { return false; } }
+  /* cochée par défaut : seul un « 0 » enregistré (le visiteur l'a décochée) la désactive */
+  function lire() { try { return localStorage.getItem(CLE) !== '0'; } catch (e) { return true; } }
   function ecrire(v) { try { localStorage.setItem(CLE, v ? '1' : '0'); } catch (e) {} }
 
   var boites = [];
