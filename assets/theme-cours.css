@@ -1,0 +1,36 @@
+/* Thème clair des modules de Cours-Admin-Systeme pour la base de commandes.
+   Chargé après les styles des pages : il change les couleurs et les titres, pas la structure. */
+:root,[data-theme="dark"],[data-theme="light"]{
+  /* coque « model » de index.html */
+  --model-bg:#f5f6fa;--model-bg2:#ffffff;--model-panel:#ffffff;
+  --model-line:rgba(13,13,30,.10);--model-line-strong:rgba(13,13,30,.30);
+  --model-text:#0d0d1e;--model-muted:#5c6878;--model-accent:#0e9f86;--model-accent2:#b45309;
+  --model-shadow:0 18px 44px -30px rgba(13,13,30,.45);
+  /* variables d'origine des cartes (thème sombre neutralisé) */
+  --bg:#ffffff;--fg:#2b3544;--accent:#0e9f86;--code-bg:#eceef5;--note-bg:#eef8f6;--warn-bg:#fdf3e4;
+  /* variables de la page Windows */
+  --bg2:#ffffff;--panel:#ffffff;--panel2:#eceef5;--line:rgba(13,13,30,.10);--line-strong:rgba(13,13,30,.30);
+  --text:#0d0d1e;--muted:#5c6878;--accent2:#b45309;--shadow:0 18px 44px -30px rgba(13,13,30,.45);
+  color-scheme:light;
+}
+html,body{background:#f5f6fa!important;color:#2b3544!important;font-family:Rajdhani,"Segoe UI",system-ui,sans-serif!important;font-size:17px}
+.model-hero,.model-panel,.hero,.panel{background:#ffffff!important;border-color:rgba(13,13,30,.10)!important;box-shadow:0 18px 44px -32px rgba(13,13,30,.45)!important}
+.model-hero::before,.model-panel::before,.hero::before,.panel::before{display:none!important}
+.model-card,.command-panel,.command-intro-card,.command-link-grid a,.command-shortcuts a,.nav a,.control-btn,.search-box input{background:#ffffff!important;color:#2b3544!important;border-color:rgba(13,13,30,.12)!important;backdrop-filter:none!important}
+.command-link-grid a:hover,.command-shortcuts a:hover,.nav a:hover,.nav a.active{background:#0d0d1e!important;color:#4af2c8!important;border-color:#0d0d1e!important}
+/* titres : Orbitron noir pour h1, Rajdhani gras pour les autres, sans halo */
+h1,h2,h3,h4{color:#0d0d1e!important;text-shadow:none!important}
+h1{font-family:Orbitron,sans-serif!important;letter-spacing:.01em!important}
+h2,h3,h4{font-family:Rajdhani,sans-serif!important;font-weight:700!important;letter-spacing:0!important}
+.model-eyebrow,.eyebrow,.command-link-group strong{color:#5c6878!important;font-family:"JetBrains Mono",monospace!important;letter-spacing:.08em!important}
+/* code : fond gris clair, texte encre */
+pre,code{background:#eceef5!important;color:#0d0d1e!important;font-family:"JetBrains Mono",Consolas,monospace!important;border-color:rgba(13,13,30,.10)!important}
+.command-card{background:#ffffff!important;color:#2b3544!important;border:1px solid rgba(13,13,30,.10)!important;box-shadow:0 12px 30px -26px rgba(13,13,30,.5)!important}
+.context-box{background:#f5f6fa!important;color:#2b3544!important;border-left-color:#4af2c8!important}
+.mermaid-btn{background:#ffffff!important;color:#0d0d1e!important}
+/* sous-titre du h1 et bouton flottant Windows : noir et turquoise, comme les badges des cours */
+h1 .tag{background:#0d0d1e!important;color:#4af2c8!important;font-family:Orbitron,sans-serif!important}
+.floating-button{background:#0d0d1e!important;color:#4af2c8!important;box-shadow:0 12px 30px -12px rgba(13,13,30,.6)!important}
+/* le sélecteur jour/nuit n'a plus d'effet : le thème des cours est clair */
+.theme-toggle{display:none!important}
+::selection{background:rgba(74,242,200,.35);color:#0d0d1e}

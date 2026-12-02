@@ -836,6 +836,8 @@
       }
     }
   </style>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=JetBrains+Mono:wght@400;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme-cours.css">
 </head>
 <body>
   <div class="model-page">
@@ -6015,18 +6017,6 @@ echo "Déploiement terminé !"</code></pre>
       <pre><code># Question simple à un modèle
 aichat -m openai:deepseek "Explique brièvement la différence entre TCP et UDP."
 
-# Sans streaming pour un affichage instantané
-aichat -m openai:deepseek -S "Explique brièvement la différence entre TCP et UDP."
-
-# Utiliser un fichier comme contexte
-aichat -f mon_document.pdf -m openai:deepseek "Résume ce document."
-
-# Démarrer le serveur local
-aichat --serve 0.0.0.0:8080
-
-# Question simple à un modèle
-aichat -m openai:deepseek "Explique brièvement la différence entre TCP et UDP."
-
 # Même chose, sans streaming pour un affichage instantané
 aichat -m openai:deepseek -S "Explique brièvement la différence entre TCP et UDP."
 
@@ -6039,8 +6029,8 @@ aichat --sync-models
 # Utiliser un fichier comme contexte
 aichat -f mon_document.pdf -m openai:deepseek "Résume ce document."
 
-# Démarrer le serveur local
-aichat --serve 0.0.0.0:8080</code></pre>
+# Démarrer le serveur local (joignable depuis ce poste uniquement)
+aichat --serve 127.0.0.1:8080</code></pre>
       
       <div class="context-box">
         <strong>🎯 Quand utiliser :</strong> Interaction avec modèles IA en ligne de commande<br>
