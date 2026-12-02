@@ -114,6 +114,12 @@ pre{margin:0;font-weight:600;font-size:13px;line-height:1.6;background:var(--bg3
 .ctx code{font-size:13px;background:var(--bg3);padding:1px 5px;border-radius:3px}
 .also{margin-top:12px;font:400 12px/1.8 "JetBrains Mono",monospace;color:var(--tx3)}
 .also a{margin-right:12px;text-decoration:none}
+.liens{list-style:none;margin:4px 0 0;padding:0}
+.liens li{display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:4px 14px;padding:8px 0;border-top:1px dashed var(--ln);font-size:15.5px}
+.liens li:first-child{border-top:0}
+.liens a{font:600 13px/1.5 "JetBrains Mono",monospace;text-decoration:none;word-break:break-all}
+.liens .etat{grid-column:2;font:400 11px/1.6 "JetBrains Mono",monospace;font-style:normal;color:var(--ko)}
+@media (max-width:900px){.liens li{grid-template-columns:1fr}.liens .etat{grid-column:1}}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--neon);font:600 13px "JetBrains Mono",monospace;padding:8px 14px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
 .toast.on{opacity:1}
 .foot{margin-top:50px;padding-top:16px;border-top:1px solid var(--ln);font:400 12px/1.8 "JetBrains Mono",monospace;color:var(--tx3)}

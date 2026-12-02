@@ -18,5 +18,7 @@ window.CMD.domaines = [
   { id: 'supervision', code: 'SS', nom: 'Supervision & sécurité', c: '#eab308', page: 'supervision.html', ancien: 'ancien.html#monitoring', fiches: 6,
     desc: 'Monitoring, alerting, audit, durcissement, forensic.' },
   { id: 'peripheriques', code: 'PE', nom: 'Périphériques', c: '#ec4899', page: 'peripheriques.html', ancien: 'ancien.html#peripheriques', fiches: 8,
-    desc: 'Imprimantes, USB et scanners, sous Windows et Linux.' }
+    desc: 'Imprimantes, USB et scanners, sous Windows et Linux.' },
+  { id: 'references', code: 'RF', nom: 'Logiciels du labo et références', c: '#8892a2', page: 'references.html', ancien: 'ancien.html#lab', fiches: 24,
+    desc: 'EVE-NG, GNS3, Proxmox, Guacamole, Grafana, Zabbix, Suricata, Wazuh, GLPI ; sites et aide-mémoires (liens testés).' }
 ];

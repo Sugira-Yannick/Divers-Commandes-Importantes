@@ -9,7 +9,7 @@
   var FICHES = CMD.fiches;
   var BYID = {}; FICHES.forEach(function (f) { BYID[f.id] = f; });
   var RISQUE = { faible: 'risque faible', moyen: 'risque moyen', eleve: 'risque élevé' };
-  var TYPES = { commande: 'Commandes', depannage: 'Dépannage', procedure: 'Procédure' };
+  var TYPES = { commande: 'Commandes', depannage: 'Dépannage', procedure: 'Procédure', reference: 'Références' };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function vars(s) { return esc(s).replace(/\[\[([\s\S]+?)\]\]/g, '<var>$1</var>'); }
@@ -20,6 +20,7 @@
   function lien(f) { return (f.d === PAGE_D ? '' : (DOM[f.d] ? DOM[f.d].page : '')) + '#' + f.id; }
   function texte(f) {
     return norm([f.t, f.g, f.src, f.comprendre, f.quand, f.attention, f.verifier, f.scenario].concat(
+      (f.liens || []).map(function (x) { return x.u + ' ' + x.d; }),
       (f.l || []).map(function (x) { return [x.c, x.q, x.b, x.code, x.w, (x.o || []).map(function (o) { return o.join(' '); }).join(' ')].join(' '); })).join(' '));
   }
   FICHES.forEach(function (f) { f._txt = texte(f); });
@@ -44,7 +45,7 @@
     var a = el('article', 'fiche'); a.id = f.id; a.style.setProperty('--c', c);
     var h = '<div class="sign"><div class="n">' + esc(dom.code || '') + '</div><div class="t"><small>' + esc([dom.nom, f.g, TYPES[f.type] || ''].filter(Boolean).join(' · ').toUpperCase()) + '</small>' + esc(f.t) + '</div>' +
       (f.du ? '<div class="m">≈ ' + esc(f.du) + '</div>' : '') + '<a class="lien" href="#' + f.id + '" title="Lien direct vers cette fiche">#</a></div><div class="body">';
-    h += '<div class="tags">' + (f.r ? '<span class="tag ' + f.r + '">' + RISQUE[f.r] + '</span>' : '') + (f.plateforme ? '<span class="tag">' + esc(f.plateforme) + '</span>' : '') + '</div>';
+    h += '<div class="tags">' + (f.r && f.type !== 'reference' ? '<span class="tag ' + f.r + '">' + RISQUE[f.r] + '</span>' : '') + (f.plateforme ? '<span class="tag">' + esc(f.plateforme) + '</span>' : '') + '</div>';
     if (f.comprendre) h += '<div class="why"><b>Comprendre</b>' + inline(f.comprendre) + '</div>';
     a.innerHTML = h + '</div>';
     var body = a.querySelector('.body');
@@ -65,6 +66,12 @@
       d.insertAdjacentHTML('beforeend', extra);
       body.appendChild(d);
     });
+    if (f.liens && f.liens.length) {
+      body.appendChild(el('ul', 'liens', f.liens.map(function (x) {
+        return '<li><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) + '</a>' +
+          '<span>' + inline(x.d) + '</span>' + (x.etat ? '<em class="etat">' + esc(x.etat) + '</em>' : '') + '</li>';
+      }).join('')));
+    }
     var ctx = [['Quand', f.quand], ['Attention', f.attention], ['Vérifier', f.verifier], ['Scénario', f.scenario]].concat(f.plus || []).filter(function (x) { return x[1]; });
     if (ctx.length) body.appendChild(el('div', 'ctx', ctx.map(function (x) { return '<b>' + esc(x[0]) + '</b><span>' + inline(x[1]) + '</span>'; }).join('')));
     var voir = (f.voir || []).filter(function (id) { return BYID[id] || /^https?:/.test(id) || /\.html/.test(id); });
@@ -130,7 +137,7 @@
       '<button class="door" data-type="commande" style="--c:#ef4444"><small>01 · JE CHERCHE</small><b>Une commande</b><p>Par domaine, une commande par ligne, expliquée, avec son bouton copier.</p></button>' +
       '<button class="door" data-type="depannage" style="--c:#f97316"><small>02 · J\'AI UN PROBLÈME</small><b>Dépannage</b><p>Du symptôme aux commandes de diagnostic, dans l\'ordre.</p></button>' +
       '<button class="door" data-type="procedure" style="--c:#06b6d4"><small>03 · JE DÉPLOIE</small><b>Procédures</b><p>Mise en place pas à pas : services, partages, scripts complets.</p></button>' +
-      '<a class="door" href="ancien.html#lab" style="--c:#a855f7"><small>04 · J\'AI BESOIN D\'UN OUTIL</small><b>Références</b><p>Logiciels du labo, sites de référence, aide-mémoires.</p></a>' +
+      '<a class="door" href="references.html" style="--c:#a855f7"><small>04 · J\'AI BESOIN D\'UN OUTIL</small><b>Références</b><p>Logiciels du labo, sites de référence, aide-mémoires.</p></a>' +
       '</div><h2>Domaines</h2><div class="doms"></div>' +
       '<p class="foot">' + FICHES.length + ' fiches converties sur ' + total + ' · les domaines en cours de conversion restent consultables dans <a href="ancien.html">l\'ancienne page</a>.<br>' +
       '<a href="https://github.com/Sugira-Yannick/Divers-Commandes-Importantes">Source</a> · <a href="https://sugira-yannick.github.io/Portail/">Portail</a></p>';

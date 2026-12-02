@@ -7,7 +7,7 @@
       quand la fiche répond à toute la question et pas à un seul mot. */
 (function (portee) {
   'use strict';
-  var VIDES = ('a au aux avec c ca ce ces cet cette comment d dans de des du elle en est et faire fait il ils j je l la le les leur lui m ma me mes mettre moi mon n ne on ou par pas pour plus qu quand que quel quelle quels quelles qui sa se ses si son sur t ta te tes ton tu un une va veux voudrais y ' +
+  var VIDES = ('a au aux avec c ca ce ces cet cette combien comment d dans de des du elle en est et faire fait il ils j je l la le les leur lui m ma me mes mettre moi mon n ne on ou par pas pour plus qu quand que quel quelle quels quelles qui sa se ses si son sur t ta te tes ton tu un une va veux voudrais y ' +
     'the a an to how do i my is in on of for with what which can').split(' ');
   var VIDE = {}; VIDES.forEach(function (m) { VIDE[m] = 1; });
 
@@ -81,7 +81,12 @@
     'temps fuseau timezone horaire',
     'glpi inventaire agent',
     'telnet 23',
-    'dependances fix-broken install -f'
+    'dependances fix-broken install -f',
+    'libre disponible free',
+    'chercher recherche rechercher trouver find search grep',
+    'wifi wi-fi qualite quality signal',
+    'linux debian ubuntu',
+    'windows powershell'
   ].map(function (l) { return l.split(' '); });
 
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
@@ -106,6 +111,11 @@
     return d[a.length][b.length];
   }
 
+  /* B = force de la pénalité de longueur de BM25 (0 = aucune, 1 = totale). 0,6 a été choisi par la mesure
+     (tests/evaluer.js, 15 combinaisons testées le 2 décembre 2026) ; une pondération des verbes génériques
+     a été testée et abandonnée, faute de gain mesuré. */
+  var REGLAGES = { B: 0.6 };
+
   var ZONES = [['t', 4], ['c', 2.2], ['comprendre', 1.6], ['quand', 1.6], ['scenario', 1.6], ['q', 1.3], ['g', 1.2], ['autre', 0.8]];
   var POIDS = {}; ZONES.forEach(function (z) { POIDS[z[0]] = z[1]; });
 
@@ -120,8 +130,11 @@
           if (m.indexOf('-') > 0) m.split('-').forEach(function (p) { if (p.length > 2) { var rp = racine(p); tf[rp] = (tf[rp] || 0) + POIDS[zone] * 0.7; } });
         });
       }
+      var dom = (typeof window !== 'undefined' && window.CMD && window.CMD.domaines || []).filter(function (x) { return x.id === f.d; })[0];
+      ajoute((dom ? dom.nom : '') + ' ' + (f.plateforme || ''), 'g');
       ajoute(f.t, 't'); ajoute(f.g, 'g'); ajoute(f.comprendre, 'comprendre'); ajoute(f.quand, 'quand'); ajoute(f.scenario, 'scenario');
       ajoute([f.src, f.attention, f.verifier].concat((f.plus || []).map(function (p) { return p.join(' '); })).join(' '), 'autre');
+      (f.liens || []).forEach(function (x) { ajoute(x.u.replace(/[\/.:#-]+/g, ' '), 'autre'); ajoute(x.d, 'q'); });
       (f.l || []).forEach(function (x) {
         ajoute(x.c, 'c'); ajoute(x.b, 'c'); ajoute(x.code, 'autre'); ajoute(x.q, 'q'); ajoute(x.w, 'q');
         (x.o || []).forEach(function (o) { ajoute(o[0], 'c'); ajoute(o[1], 'q'); });
@@ -178,7 +191,7 @@
         Object.keys(termes).forEach(function (x) {
           var tf = d.tf[x]; if (!tf) return;
           var idf = Math.log(1 + (N - self.df[x] + 0.5) / (self.df[x] + 0.5));
-          var bm = idf * (tf * 2.2) / (tf + 1.2 * (0.25 + 0.75 * d.long / self.moy));
+          var bm = idf * (tf * 2.2) / (tf + 1.2 * (1 - REGLAGES.B + REGLAGES.B * d.long / self.moy));
           best = Math.max(best, bm * termes[x]);
         });
         if (best > 0) couverts++;
@@ -195,7 +208,7 @@
   };
 
   var api = {
-    Index: Index, mots: mots, racine: racine, norm: norm,
+    Index: Index, mots: mots, racine: racine, norm: norm, reglages: REGLAGES,
     /* signature compatible avec tests/evaluer.js */
     chercher: function (q, fiches) { var ix = api._ix && api._ix.fiches === fiches ? api._ix : (api._ix = new Index(fiches)); return ix.chercher(q); }
   };
