@@ -28,3 +28,24 @@ Deux idées testées puis abandonnées, faute de gain mesuré : un bonus pour le
 ## Règle
 
 Toute requête qui échoue dans la vraie vie s'ajoute à `requetes.js` avec la fiche attendue, puis on relance les deux jeux : une amélioration qui fait baisser le jeu de contrôle n'est pas gardée.
+
+## Recherche par le sens (hybride, principe RAG)
+
+Les fiches sont découpées en 1 295 morceaux (un par commande), vectorisés avec `multilingual-e5-small` puis quantifiés en entiers 8 bits (`outils/vectoriser.mjs` → `data/vecteurs.bin`, 497 Ko). Dans le navigateur, la case « Recherche par le sens » télécharge une fois le modèle (~129 Mo avec le tokenizer, puis cache), vectorise la question sur l'appareil et fusionne les deux classements par Reciprocal Rank Fusion (k = 10). Une fiche apportée par le sens ne compte que si sa similarité dépasse 0,84.
+
+```
+cd outils && npm install && node vectoriser.mjs     (après toute modification des fiches)
+node tests/evaluer-sens.mjs                          (mots + sens, exactement comme le site)
+node outils/detail_sens.mjs                          (détail requête par requête)
+```
+
+| Jeu (2 décembre 2026, 163 fiches) | Mots seuls : 1re place / top 5 | Hybride mots + sens |
+|---|---|---|
+| Réglage (66) | 79 % / 100 % | 94 % / 100 % |
+| Contrôle (37) | 92 % / 100 % | 95 % / 100 % |
+| Par le sens, sans mots techniques (20) | 30 % / 75 % | 40 % / 80 % |
+| Hors sujet (5 questions) | 0 à 3 résultats | 0 à 8 résultats |
+
+Choix écartés par la mesure : une fiche = un vecteur (moins bon que le découpage par commande), le modèle paraphrase-multilingual-MiniLM-L12-v2 (nettement moins bon), un plancher fixe plus bas (trop de bruit hors sujet), un score z (ne sépare pas les questions hors sujet).
+
+Limite connue : les expressions imagées (« coupée du monde », « le serveur rame », « plus de place ») ne sont pas comprises par ce petit modèle.

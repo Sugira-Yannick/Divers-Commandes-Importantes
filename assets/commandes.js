@@ -116,7 +116,8 @@
     window.Sens.scores(q).then(function (s) { SENS[q] = s; rappel(q); }, function () {});
   }
   function surligne(html, q) {
-    var mots = norm(q).split(/\s+/).filter(function (m) { return m.length > 1; });
+    /* seulement les mots d'au moins 4 lettres : « de », « le », « ne » surlignaient des fragments au milieu des mots */
+    var mots = norm(q).split(/[\s'’]+/).filter(function (m) { return m.length > 3; });
     if (!mots.length) return html;
     return html.replace(/(^|>)([^<]+)/g, function (all, a, t) {
       var nt = norm(t), out = '', i = 0;
